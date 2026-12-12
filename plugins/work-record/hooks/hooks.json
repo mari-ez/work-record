@@ -1,0 +1,16 @@
+{
+  "description": "응답이 끝날 때마다 이 세션 대화 원문(서브에이전트를 쓴 세션은 그 지시문 · 도구 호출 요약 · 답 포함)을 ~/.claude/pending-logs/<작업 폴더 이름>/ 에 md로 저장한다(맥 · 윈도우. 파이썬은 python3 → python → py -3 순서로 실행되는 것을 쓴다). 「일일보고 설정」 전에는 기록하지 않고, 설정한 대외비 폴더에서 연 세션은 빼며, 저장한 파일은 사용자가 지우기 전까지 남는다(마무리 때 고른 세션만 볼트로 복사)",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "for p in python3 python 'py -3'; do if $p -c '' </dev/null >/dev/null 2>&1; then $p \"${CLAUDE_PLUGIN_ROOT}/scripts/export_session_log.py\"; exit 0; fi; done; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

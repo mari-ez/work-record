@@ -1,0 +1,30 @@
+<title>업무 지도 시험</title>
+<style>
+:root{--bg:#F4F6F9;--card:#FFFFFF;--ink:#141C27;--ink2:#5B6676;--ok:#2D8450;--bad:#C23B4A;--rule:#DFE4EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E131A;--card:#151C26;--ink:#E5EAF1;--ink2:#AAB4C2;--ok:#5CBA82;--bad:#EE6A78;--rule:#243040}}
+:root[data-theme="dark"]{--bg:#0E131A;--card:#151C26;--ink:#E5EAF1;--ink2:#AAB4C2;--ok:#5CBA82;--bad:#EE6A78;--rule:#243040}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;margin:0;padding:32px 16px}
+main{max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:20px 22px}
+h1{font-size:19px;margin:0 0 6px}
+p{margin:6px 0;color:var(--ink2)}
+#state{font-weight:600;color:var(--ink)}
+#state.ok{color:var(--ok)}
+#state.bad{color:var(--bad)}
+</style>
+<main>
+  <h1>업무 지도 시험 페이지</h1>
+  <p>Claude Code가 이 페이지를 올리고 저장소에 시험 값을 쓴 뒤 읽어 봅니다. 시험이 끝나면 지워도 됩니다.</p>
+  <p>저장소 연결: <span id="state">확인 중</span></p>
+  <p id="ping"></p>
+</main>
+<script>
+(async()=>{
+  const st=document.getElementById('state'),pg=document.getElementById('ping');
+  let db=null;
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){db=null;}
+  if(!db){st.textContent='연결 안 됨 (로그인했는지, 저장 기능을 쓸 수 있는 계정인지 확인)';st.className='bad';return;}
+  st.textContent='연결됨';st.className='ok';
+  const t=setTimeout(()=>{pg.textContent='시험 값을 기다리는 중입니다(Claude Code가 쓰면 여기에 나타납니다).';},3000);
+  db.doc('check/ping').onSnapshot(d=>{clearTimeout(t);const v=d.exists?(d.data()||{}).at:'';pg.textContent=v?'시험 값 받음: '+String(v):'시험 값이 아직 없습니다.';},()=>{clearTimeout(t);pg.textContent='시험 값을 읽지 못했습니다.';});
+})();
+</script>
